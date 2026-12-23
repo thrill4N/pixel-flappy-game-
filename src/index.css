@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: "Pixelify Sans", system-ui, sans-serif;
+    background-color: #1a1c2c;
+    color: #f4f4f4;
+    overscroll-behavior: none;
+  }
+}
+
+.font-pixel-title {
+  font-family: "Press Start 2P", monospace;
+}
+
+.font-pixel-body {
+  font-family: "Pixelify Sans", system-ui, sans-serif;
+}
+
+.font-pixel-num {
+  font-family: "Press Start 2P", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* 2D Pixel Art Panel & Tactile Push-Button Styles */
+.pixel-panel {
+  background-color: #292d46;
+  border: 4px solid #0d0e17;
+  box-shadow:
+    inset 3px 3px 0 #3f466b,
+    inset -3px -3px 0 #1b1e30,
+    6px 6px 0 #0d0e17;
+}
+
+.pixel-subpanel {
+  background-color: #1f2338;
+  border: 3px solid #0d0e17;
+  box-shadow:
+    inset 2px 2px 0 #141726,
+    inset -2px -2px 0 #323859;
+}
+
+.pixel-btn-primary {
+  background-color: #38b764;
+  color: #0d1b12;
+  border: 4px solid #0d0e17;
+  box-shadow:
+    inset 3px 3px 0 #73cd4b,
+    inset -3px -3px 0 #257179,
+    4px 4px 0 #0d0e17;
+  transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease;
+}
+
+.pixel-btn-primary:hover {
+  background-color: #46c973;
+}
+
+.pixel-btn-primary:active {
+  transform: translate(2px, 2px);
+  box-shadow:
+    inset 3px 3px 0 #73cd4b,
+    inset -3px -3px 0 #257179,
+    2px 2px 0 #0d0e17;
+}
+
+.pixel-btn-secondary {
+  background-color: #3e476b;
+  color: #f4f4f4;
+  border: 3px solid #0d0e17;
+  box-shadow:
+    inset 2px 2px 0 #5b6899,
+    inset -2px -2px 0 #282e47,
+    3px 3px 0 #0d0e17;
+  transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease;
+}
+
+.pixel-btn-secondary:hover {
+  background-color: #4b5680;
+}
+
+.pixel-btn-secondary:active {
+  transform: translate(2px, 2px);
+  box-shadow:
+    inset 2px 2px 0 #5b6899,
+    inset -2px -2px 0 #282e47,
+    1px 1px 0 #0d0e17;
+}
+
+.pixel-input {
+  background-color: #141726;
+  color: #f4f4f4;
+  border: 3px solid #0d0e17;
+  box-shadow:
+    inset 3px 3px 0 #0b0c14,
+    inset -2px -2px 0 #313858;
+}
+
+.pixel-input:focus {
+  outline: none;
+  border-color: #ffcd75;
+  box-shadow:
+    inset 3px 3px 0 #0b0c14,
+    0 0 0 2px #ffcd75;
+}
+
+.pixel-bg-grid {
+  background-color: #1a1c2c;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.game-stage-lock {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#game-container canvas {
+  display: block;
+  image-rendering: pixelated;
+}

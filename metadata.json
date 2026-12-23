@@ -1,0 +1,6 @@
+{
+  "name": "Flappy Bird Game",
+  "description": "A Flappy Bird game, with Phaser 3 built and improved from a tutorial.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

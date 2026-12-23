@@ -51,17 +51,32 @@ chmod +x ./pixel-flap.sh
 For interactive hot-dev mode:
 
 ```bash
+<<<<<<< HEAD
 npm install
 npm run dev
 ```
 
+=======
+npm install --legacy-peer-deps
+npm run dev
+```
+
+No environment variables or GitHub secrets are required to run, build, or host **Pixel Flap**. `.gitignore` excludes `.env*` (keeping only `.env.example`), `.aistudio/`, keys, credentials, local databases, `dist/`, and `release/`.
+
+>>>>>>> 37ec3ba (initial commit)
 ---
 
 ## Deploying to GitHub Pages (GitHub Actions)
 
+<<<<<<< HEAD
 The workflow at `.github/workflows/deploy-pages.yml` automatically builds and deploys **Pixel Flap** to GitHub Pages:
 
 1. Push your code to `main` (or `master`).
+=======
+The workflow at `.github/workflows/deploy-pages.yml` automatically builds and deploys **Pixel Flap** to GitHub Pages using relative asset paths (`./`), `.nojekyll`, and `404.html`:
+
+1. Push your code (including `package-lock.json`) to `main` (or `master`).
+>>>>>>> 37ec3ba (initial commit)
 2. In your GitHub repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
 3. Wait for the **Deploy Pixel Flap to GitHub Pages** workflow to finish — your game will be live at `https://<your-username>.github.io/<repo-name>/`.
 4. To publish a tagged **Version 1.0** GitHub Release alongside the bundle, push a version tag:
@@ -80,7 +95,20 @@ Because this is an ongoing hobby project, there are still plenty of upgrades pla
 - Gradual speed / difficulty progression as your score climbs
 - Moving pipes, weather particles, and animated skyline details (twinkling stars, drifting clouds)
 - Extra unlockable bird avatars and power-ups
+<<<<<<< HEAD
 - Code refactoring into modular TypeScript Phaser scenes as my Phaser skills grow
+=======
+
+---
+
+## Project Structure
+
+- `public/assets/` — All game sprites organized into `birds/`, `backgrounds/`, and `environment/`.
+- `src/game/` — Object-oriented Phaser engine modules (`Bird`, `PipeManager`, `PixelUiRenderer`, `ScoreboardOverlay`, `FlappyScene`, `FlappyGameEngine`).
+- `src/components/` — Modular React UI components for registration, header, preview stage, and leaderboard.
+- `src/services/` — `PlayerStorageService` encapsulating `localStorage` persistence.
+- `src/config/` & `src/types/` — Shared constants, asset catalogs, medal tiers, and TypeScript interfaces.
+>>>>>>> 37ec3ba (initial commit)
 
 ---
 
