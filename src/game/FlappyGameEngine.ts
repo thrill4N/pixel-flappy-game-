@@ -2,6 +2,7 @@ import { GAME_CONFIG } from '../config/gameConfig';
 import type { GameStartOptions } from '../types/game';
 import { FlappyScene } from './FlappyScene';
 import { getPhaser, type PhaserGameObject } from './phaserGlobal';
+import { SoundManager } from './SoundManager';
 
 /**
  * High-level facade that owns the Phaser.Game instance lifecycle and binds
@@ -9,6 +10,7 @@ import { getPhaser, type PhaserGameObject } from './phaserGlobal';
  */
 export class FlappyGameEngine {
   private readonly containerId: string;
+  private readonly sound: SoundManager;
   private game: PhaserGameObject = null;
   private sceneController: FlappyScene | null = null;
   private containerTapHandler: ((event: PointerEvent) => void) | null = null;
@@ -19,8 +21,22 @@ export class FlappyGameEngine {
     bestScore: 0,
   };
 
-  constructor(containerId: string = 'game-container') {
+  constructor(
+    containerId: string = 'game-container',
+    sound: SoundManager = new SoundManager()
+  ) {
     this.containerId = containerId;
+    this.sound = sound;
+  }
+
+  /** Current mute state synced with localStorage. */
+  public isMuted(): boolean {
+    return this.sound.isMuted();
+  }
+
+  /** Update mute state immediately during gameplay or setup. */
+  public setMuted(muted: boolean): void {
+    this.sound.setMuted(muted);
   }
 
   /** Boot a fresh Phaser game instance configured for the active pilot. */
@@ -36,16 +52,23 @@ export class FlappyGameEngine {
       onOpenSetup: options.onOpenSetup,
     };
 
+    if (typeof options.muted === 'boolean') {
+      this.sound.setMuted(options.muted);
+    }
+
     const Phaser = getPhaser();
     const { world, physics } = GAME_CONFIG;
 
-    this.sceneController = new FlappyScene(() => this.activeOptions);
+    this.sceneController = new FlappyScene(() => this.activeOptions, this.sound);
 
     this.game = new Phaser.Game({
       type: Phaser.AUTO,
       width: world.width,
       height: world.height,
       pixelArt: true,
+      audio: {
+        disableWebAudio: false,
+      },
       scale: {
         mode: Phaser.Scale.FIT,
         autoCenter: Phaser.Scale.CENTER_BOTH,
@@ -73,6 +96,8 @@ export class FlappyGameEngine {
       container.removeEventListener('pointerdown', this.containerTapHandler);
       this.containerTapHandler = null;
     }
+
+    this.sound.detachPhaserSound();
 
     if (this.game) {
       this.game.destroy(true);

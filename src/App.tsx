@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Volume2, VolumeX } from 'lucide-react';
 import { FlightPreview } from './components/FlightPreview';
 import { GameHeader } from './components/GameHeader';
 import { HallOfFame } from './components/HallOfFame';
@@ -32,6 +33,7 @@ export default function App() {
   const [nameError, setNameError] = useState<string>('');
   const [screen, setScreen] = useState<AppScreen>('REGISTRATION');
   const [flapStep, setFlapStep] = useState<number>(1);
+  const [muted, setMuted] = useState<boolean>(() => engineRef.current.isMuted());
 
   // Hydrate the returning pilot's last avatar and skyline selection on first mount.
   useEffect(() => {
@@ -98,6 +100,7 @@ export default function App() {
       avatarFile: selectedAvatar.spriteSheet,
       backgroundFile: selectedBackground.assetPath,
       bestScore: existing?.bestScore ?? 0,
+      muted,
       onOpenSetup: () => setScreen('REGISTRATION'),
       onScoreUpdate: (_score, newBest) => {
         setPlayers((prev) => {
@@ -131,6 +134,14 @@ export default function App() {
     if (nameError) setNameError('');
   }
 
+  function handleToggleMute(): void {
+    setMuted((prev) => {
+      const next = !prev;
+      engineRef.current.setMuted(next);
+      return next;
+    });
+  }
+
   function handleStartGame(event: React.FormEvent): void {
     event.preventDefault();
     const trimmed = playerName.trim();
@@ -159,6 +170,8 @@ export default function App() {
           selectedAvatar={selectedAvatar}
           selectedBackground={selectedBackground}
           bestScore={currentBestForName}
+          muted={muted}
+          onToggleMute={handleToggleMute}
           onOpenSetup={() => setScreen('REGISTRATION')}
         />
         <main
@@ -181,8 +194,24 @@ export default function App() {
               Version 1.0 · Register your pilot name, pick an animated bird, and choose a pixel skyline.
             </p>
           </div>
-          <div className="text-sm text-[#94a3b8] whitespace-nowrap">
-            Desktop Keyboard · Mobile Touch
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+            <span className="text-sm text-[#94a3b8] whitespace-nowrap">
+              Desktop Keyboard · Mobile Touch
+            </span>
+            <button
+              type="button"
+              aria-pressed={muted}
+              aria-label={muted ? 'Unmute sound effects' : 'Mute sound effects'}
+              onClick={handleToggleMute}
+              className="pixel-btn-secondary min-h-[40px] min-w-[40px] px-3 py-1.5 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {muted ? (
+                <VolumeX className="w-4 h-4 shrink-0" aria-hidden="true" />
+              ) : (
+                <Volume2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+              )}
+              <span>{muted ? 'Muted' : 'Sound'}</span>
+            </button>
           </div>
         </header>
 

@@ -49,6 +49,7 @@ export interface GameStartOptions {
   avatarFile: string;
   backgroundFile: string;
   bestScore: number;
+  muted?: boolean;
   onScoreUpdate?: (score: number, bestScore: number) => void;
   onOpenSetup?: () => void;
 }

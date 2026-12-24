@@ -47,6 +47,7 @@ run_check() {
     "src/game/ScoreboardOverlay.ts"
     "src/game/FlappyScene.ts"
     "src/game/FlappyGameEngine.ts"
+    "src/game/SoundManager.ts"
     "src/services/PlayerStorageService.ts"
     "public/assets/birds/bird_red.png"
     "public/assets/birds/bird_blue.png"
@@ -74,6 +75,16 @@ run_build() {
   npm run build
   touch dist/.nojekyll
   cp -f dist/index.html dist/404.html
+
+  if grep -q '/src/main.tsx' dist/index.html; then
+    echo "Build verification failed: dist/index.html still references /src/main.tsx." >&2
+    exit 1
+  fi
+  if ! grep -q '\./assets/' dist/index.html; then
+    echo "Build verification failed: dist/index.html is missing relative ./assets/ bundle links." >&2
+    exit 1
+  fi
+
   echo "Static GitHub Pages bundle ready in ./dist"
 }
 
