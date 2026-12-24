@@ -52,11 +52,32 @@ export const GAME_CONFIG = {
     restartDelayMs: 350,
     previewFlapIntervalMs: 130,
   },
+  audio: {
+    gameOverDelayMs: 220,
+    highScoreDelayMs: 720,
+    cooldownsMs: {
+      flap: 60,
+      score: 80,
+      collision: 200,
+      gameOver: 400,
+      highScore: 400,
+    },
+  },
 } as const;
 
 export const STORAGE_KEYS = {
   players: 'flappy_registered_players_v1',
   activePlayer: 'flappy_active_player_v1',
+  muted: 'flappy_sound_muted_v1',
+} as const;
+
+/** Audio cache keys registered directly inside Phaser's audio system. */
+export const SOUND_KEYS = {
+  flap: 'sfx_flap',
+  score: 'sfx_score',
+  collision: 'sfx_collision',
+  gameOver: 'sfx_gameover',
+  highScore: 'sfx_highscore',
 } as const;
 
 export const ENVIRONMENT_ASSETS = {

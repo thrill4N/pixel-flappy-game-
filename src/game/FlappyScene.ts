@@ -4,6 +4,7 @@ import { Bird } from './Bird';
 import { getPhaser, type PhaserGameObject, type PhaserSceneInstance } from './phaserGlobal';
 import { PipeManager } from './PipeManager';
 import { ScoreboardOverlay } from './ScoreboardOverlay';
+import { SoundManager } from './SoundManager';
 
 /**
  * Coordinates the main Phaser gameplay scene: parallax sky/road, Bird entity,
@@ -11,6 +12,7 @@ import { ScoreboardOverlay } from './ScoreboardOverlay';
  */
 export class FlappyScene {
   private readonly getOptions: () => GameStartOptions;
+  private readonly sound: SoundManager;
   private activeScene: PhaserSceneInstance = null;
 
   private background: PhaserGameObject = null;
@@ -32,11 +34,18 @@ export class FlappyScene {
   private hasLanded = false;
   private restartReady = false;
   private setupButtonClicked = false;
+  private hasPlayedCollision = false;
+  private hasPlayedGameOver = false;
+  private hasPlayedHighScore = false;
   private score = 0;
   private bestScore = 0;
 
-  constructor(getOptions: () => GameStartOptions) {
+  constructor(
+    getOptions: () => GameStartOptions,
+    sound: SoundManager = new SoundManager()
+  ) {
     this.getOptions = getOptions;
+    this.sound = sound;
   }
 
   /** Build the Phaser scene lifecycle object bound to this controller instance. */
@@ -78,7 +87,9 @@ export class FlappyScene {
       this.pipes.resetSpawnTimer();
     }
 
+    this.sound.unlock();
     this.bird.flap();
+    this.sound.playFlap();
   }
 
   private preload(scene: PhaserSceneInstance): void {
@@ -103,8 +114,18 @@ export class FlappyScene {
     this.hasLanded = false;
     this.restartReady = false;
     this.setupButtonClicked = false;
+    this.hasPlayedCollision = false;
+    this.hasPlayedGameOver = false;
+    this.hasPlayedHighScore = false;
     this.score = 0;
     this.bestScore = options.bestScore || 0;
+
+    // Bind Phaser's sound manager and clear any trailing audio from the previous run
+    this.sound.attachScene(scene);
+    this.sound.stopEndSounds();
+    scene.events.once('shutdown', () => {
+      this.sound.stopEndSounds();
+    });
 
     // Scrolling sky background
     this.background = scene.add
@@ -219,6 +240,11 @@ export class FlappyScene {
     this.pipes.freezeAll();
     this.bird.onCrash();
 
+    if (!this.hasPlayedCollision) {
+      this.hasPlayedCollision = true;
+      this.sound.playCollision();
+    }
+
     // Brief white impact flash and subtle screen shake
     scene.cameras.main.flash(160, 255, 255, 255);
     scene.cameras.main.shake(120, 0.008);
@@ -233,6 +259,24 @@ export class FlappyScene {
 
     options.onScoreUpdate?.(this.score, this.bestScore);
     this.scoreText.setVisible(false);
+
+    // Stagger Game Over and New High Score cues so each sound reads clearly
+    // and is automatically cancelled by Phaser if the player restarts early.
+    scene.time.delayedCall(GAME_CONFIG.audio.gameOverDelayMs, () => {
+      if (this.isGameOver && !this.hasPlayedGameOver) {
+        this.hasPlayedGameOver = true;
+        this.sound.playGameOver();
+      }
+    });
+
+    if (isNewBest) {
+      scene.time.delayedCall(GAME_CONFIG.audio.highScoreDelayMs, () => {
+        if (this.isGameOver && !this.hasPlayedHighScore) {
+          this.hasPlayedHighScore = true;
+          this.sound.playHighScore();
+        }
+      });
+    }
 
     this.scoreboard.show(
       scene,
@@ -304,8 +348,10 @@ export class FlappyScene {
 
     this.bird.updateTilt(dt);
     this.pipes.update(delta, this.bird.x, () => {
+      if (this.isGameOver) return;
       this.score += 1;
       this.scoreText.setText(String(this.score));
+      this.sound.playScore();
     });
   }
 }
